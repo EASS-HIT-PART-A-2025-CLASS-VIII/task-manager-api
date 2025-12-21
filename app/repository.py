@@ -1,45 +1,57 @@
-from datetime import datetime
-from typing import List, Optional
-from app.models import Task, TaskCreate, TaskUpdate
+from typing import Optional
+from sqlmodel import Session, select
+from app.models import TaskCreate, TaskUpdate
+from app.database import TaskDB, engine
 
 class TaskRepository:
-    """מחלקה שמנהלת את איחסון המשימות בזיכרון"""
-    def __init__(self):
-        self.tasks: dict[int, Task] = {}
-        self.next_id: int = 1
-        
-    def get_all(self) -> list[Task]:
-        """מחזיר את כל המשימות כרשימה"""
-        return list(self.tasks.values())
+    """Repository for managing tasks in SQLite database"""
     
-    def get_by_id(self, task_id: int) -> Optional[Task]:
-        """מחזיר משימה לפי ID, או None אם לא קיימת"""
-        return self.tasks.get(task_id)
-
-    def create(self, task_data: TaskCreate) -> Task:
-        """יוצר משימה חדשה"""
-        new_task = Task(id = self.next_id, title = task_data.title, 
-        description = task_data.description, completed = task_data.completed, 
-        created_at = datetime.now())
-        self.tasks[self.next_id] = new_task
-        self.next_id += 1
+    def get_all(self, session: Session) -> list[TaskDB]:
+        """Get all tasks from database"""
+        statement = select(TaskDB)
+        results = session.exec(statement)
+        return results.all()
+    
+    def get_by_id(self, task_id: int, session: Session) -> Optional[TaskDB]:
+        """Get task by ID from database"""
+        return session.get(TaskDB, task_id)
+    
+    def create(self, task_data: TaskCreate, session: Session) -> TaskDB:
+        """Create new task in database"""
+        new_task = TaskDB(
+            title=task_data.title,
+            description=task_data.description,
+            completed=task_data.completed,
+            favorite=task_data.favorite
+        )
+        session.add(new_task)
+        session.commit()
+        session.refresh(new_task)
         return new_task
-
-    def update(self, task_id: int, task_data: TaskUpdate) -> Optional[Task]:
-        """מעדכן משימה קיימת- רק השדות שנשלחו על ידי המשתמש"""
-        existing_task = self.tasks.get(task_id) #בודק אם המשימה קיימת
+    
+    def update(self, task_id: int, task_data: TaskUpdate, session: Session) -> Optional[TaskDB]:
+        """Update existing task in database"""
+        existing_task = session.get(TaskDB, task_id)
         if not existing_task:
             return None
-        update_data = task_data.model_dump(exclude_unset=True) #מעדכן רק את השדות שנשלחו
-        update_task = existing_task.model_copy(update=update_data) #יוצר משימה מעודכנת
-        self.tasks[task_id] = update_task #שומר במילון
-        return update_task
+        
+        update_data = task_data.model_dump(exclude_unset=True)
+        for key, value in update_data.items():
+            setattr(existing_task, key, value)
+        
+        session.add(existing_task)
+        session.commit()
+        session.refresh(existing_task)
+        return existing_task
     
-    def delete(self, task_id: int) -> bool:
-        """מוחק את המשימה לפי הID שנשלח- במידה והצליח מחזיר True"""
-        if task_id in self.tasks: #אם המשימה נמצאת במילון (לא נמחקה)
-            del self.tasks[task_id]
-            return True
-        return False
- 
+    def delete(self, task_id: int, session: Session) -> bool:
+        """Delete task from database"""
+        task = session.get(TaskDB, task_id)
+        if not task:
+            return False
+        
+        session.delete(task)
+        session.commit()
+        return True
+
 task_repository = TaskRepository()

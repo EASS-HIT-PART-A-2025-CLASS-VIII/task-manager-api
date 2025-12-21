@@ -10,6 +10,8 @@ Simple REST API for managing tasks, built with FastAPI and Pydantic.
 - ✅ Input validation with Pydantic
 - ✅ Comprehensive test suite with pytest
 - ✅ Docker support for containerized deployment
+- ✅ Streamlit frontend interface
+- ✅ Favorites feature for important tasks
 
 ## Tech Stack
 
@@ -19,6 +21,8 @@ Simple REST API for managing tasks, built with FastAPI and Pydantic.
 - **Package Manager:** uv
 - **Python:** 3.12+
 - **Containerization:** Docker
+- **Frontend:** Streamlit 1.51+
+- **HTTP Client:** Requests 2.32+
 
 ## Project Structure
 ```
@@ -31,6 +35,7 @@ task-manager-api/
 ├── tests/
 │   ├── __init__.py
 │   └── test_api.py      # API tests with TestClient
+├── frontend.py          # Streamlit frontend interface
 ├── Dockerfile           # Docker container configuration
 ├── README.md
 └── pyproject.toml
@@ -91,6 +96,41 @@ The API will be available at:
 - **Interactive Docs (Swagger UI):** http://localhost:8000/docs
 - **Alternative Docs (ReDoc):** http://localhost:8000/redoc
 - **OpenAPI Schema:** http://localhost:8000/openapi.json
+
+## Running the Frontend
+
+### Step 1: Start the API first
+```bash
+uv run uvicorn app.main:app --reload
+```
+
+### Step 2: In a new terminal, start Streamlit
+```bash
+uv run streamlit run frontend.py
+```
+
+### Step 3: Open in browser
+```
+http://localhost:8501
+```
+
+## Frontend Features
+
+The Streamlit frontend provides a user-friendly interface:
+
+- ➕ **Add Task** - Create new tasks with title and description
+- 📋 **View Tasks** - See all tasks organized in tabs (Active / Completed)
+- ⭐ **Favorites** - Mark important tasks as favorites (shown at top)
+- ✏️ **Edit** - Modify task title and description
+- 🗑️ **Delete** - Remove tasks
+- ✅ **Complete** - Mark tasks as done with checkbox
+
+### Extra Feature: Favorites ⭐
+
+Tasks can be marked as favorites for quick access:
+- Click ☆ to add a task to favorites
+- Favorite tasks appear in a special "Favorites" section at the top
+- Click ⭐ to remove from favorites
 
 ## API Endpoints
 
