@@ -1,14 +1,30 @@
 services:
-  backend:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    volumes:
+      - redis-data:/data
+
+  api:
     build:
       context: .
       dockerfile: Dockerfile
     ports:
       - "8000:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
     volumes:
       - ./tasks.db:/app/tasks.db
-    environment:
-      - DATABASE_URL=sqlite:///./tasks.db
 
   frontend:
     build:
@@ -17,6 +33,24 @@ services:
     ports:
       - "8501:8501"
     depends_on:
-      - backend
+      - api
     environment:
-      - API_URL=http://backend:8000
+      - API_URL=http://api:8000
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: uv run python scripts/worker.py loop 3600
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      - REDIS_URL=redis://redis:6379
+    volumes:
+      - ./tasks.db:/app/tasks.db
+      - ./output:/app/output
+    restart: unless-stopped
+
+volumes:
+  redis-data:

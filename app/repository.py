@@ -17,12 +17,15 @@ class TaskRepository:
         return session.get(TaskDB, task_id)
     
     def create(self, task_data: TaskCreate, session: Session) -> TaskDB:
-        """Create new task in database"""
+        """Create a new task"""
         new_task = TaskDB(
             title=task_data.title,
             description=task_data.description,
             completed=task_data.completed,
-            favorite=task_data.favorite
+            favorite=task_data.favorite,
+            due_date=task_data.due_date,    
+            due_time=task_data.due_time,   
+            recurring=task_data.recurring      
         )
         session.add(new_task)
         session.commit()

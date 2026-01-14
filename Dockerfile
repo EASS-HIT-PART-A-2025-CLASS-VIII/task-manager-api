@@ -2,16 +2,14 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
-# Copy files
+# Copy project files
 COPY pyproject.toml .
 COPY app/ ./app/
+COPY scripts/ ./scripts/
 
-# Install uv and dependencies
+# Install dependencies
 RUN pip install uv
 RUN uv sync
 
-# Expose port
-EXPOSE 8000
-
-# Run the server
+# Run the API
 CMD ["uv", "run", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

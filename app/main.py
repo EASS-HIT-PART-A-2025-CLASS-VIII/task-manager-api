@@ -1,5 +1,9 @@
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import FastAPI, HTTPException, Depends, Request
+from app.rate_limiter import check_rate_limit, record_failed_attempt, reset_attempts
 from sqlmodel import Session
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
 from app.models import Task, TaskCreate, TaskUpdate
 from app.repository import task_repository
 from app.database import create_db_and_tables, get_session, TaskDB
@@ -22,6 +26,11 @@ app = FastAPI(
     description="Simple task management system",
     version="1.0.0"
 )
+
+# Rate Limiter Configuration
+limiter = Limiter(key_func=get_remote_address)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 # Create database and tables on startup
 @app.on_event("startup")
@@ -91,20 +100,30 @@ def login(
     form_data: OAuth2PasswordRequestForm = Depends(),
     session: Session = Depends(get_session)
 ):
-    """Login and get access token"""
+    """Login and get access token (Rate limited: 5 attempts per 15 minutes)"""
+    
+    # Check rate limit BEFORE attempting login
+    check_rate_limit(form_data.username)
+    
     # Get user
     user = user_repository.get_by_username(form_data.username, session)
     if not user:
+        record_failed_attempt(form_data.username)
         raise HTTPException(
             status_code=401,
             detail="Incorrect username or password"
         )
+    
     # Verify password
     if not verify_password(form_data.password, user.password_hash):
+        record_failed_attempt(form_data.username)
         raise HTTPException(
             status_code=401,
             detail="Incorrect username or password"
         )
+    
+    # Success - reset attempts
+    reset_attempts(form_data.username)
     
     # Create token
     access_token = create_access_token(
@@ -145,3 +164,22 @@ def delete_task(
     if not success:
         raise HTTPException(status_code=404, detail=f"Task with id {task_id} not found")
     return {"message": f"Task {task_id} deleted successfully"}
+
+@app.post("/ai/enhance-task")
+async def enhance_task_with_ai(
+    title: str,
+    description: str = None,
+    current_user = Depends(get_current_user_from_token)
+):
+    """
+    AI-powered task description enhancement using Claude
+    """
+    from app.ai import enhance_task_description
+    
+    enhanced = enhance_task_description(title, description)
+    
+    return {
+        "original_title": title,
+        "original_description": description,
+        "enhanced_description": enhanced
+    }

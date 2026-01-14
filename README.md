@@ -1,341 +1,164 @@
 # Task Manager API
 
-Simple REST API for managing tasks with Streamlit frontend, built with FastAPI and Pydantic.
+Full-stack task management system with FastAPI backend, Streamlit frontend, Redis-backed async worker, and JWT authentication.
+
+**Author:** Hadar Tzemach  
+**Course:** EASS-HIT-PART-A-2025-CLASS-VIII  
+**Submission:** EX3 - February 10, 2026
+
+---
 
 ## Features
 
-### Backend (FastAPI)
-- ✅ Full CRUD operations for tasks
-- ✅ In-memory data storage
-- ✅ Automatic API documentation with Swagger UI
-- ✅ Input validation with Pydantic
-- ✅ Comprehensive test suite with pytest
-- ✅ Docker support for containerized deployment
+- ✅ **JWT Authentication** - Secure user authentication with bcrypt password hashing
+- ✅ **CRUD Operations** - Full task management (Create, Read, Update, Delete)
+- ✅ **Advanced Tasks** - Due dates, recurring tasks, favorites, completion tracking
+- ✅ **Async Worker** - Background analytics with Redis idempotency and bounded concurrency
+- ✅ **Analytics** - Weekly statistics and daily productivity metrics
+- ✅ **Docker Compose** - Full orchestration with 4 microservices
+- ✅ **Dark Theme UI** - Custom Streamlit interface
+- ✅ **Rate Limiting** - API protection with SlowAPI
+- ✅ **Comprehensive Tests** - pytest with async support
 
-### Frontend (Streamlit)
-- ✅ User-friendly web interface
-- ✅ Task management (Create, Read, Update, Delete)
-- ✅ Favorites feature for important tasks ⭐
-- ✅ Tabs for Active/Completed tasks
-- ✅ Edit functionality with inline forms
-- ✅ Form validation
-- ✅ Real-time updates
+---
 
 ## Tech Stack
 
-- **Backend Framework:** FastAPI 0.115+
-- **Frontend Framework:** Streamlit 1.51+
-- **Validation:** Pydantic 2.10+
-- **Testing:** pytest 8.3+
-- **HTTP Client:** Requests 2.32+
-- **Package Manager:** uv
+- **Backend:** FastAPI 0.121+, SQLModel, JWT
+- **Frontend:** Streamlit 1.51+
+- **Database:** SQLite with SQLModel ORM
+- **Cache/Queue:** Redis 7
+- **Security:** bcrypt, python-jose
+- **Testing:** pytest, pytest-asyncio
+- **Orchestration:** Docker Compose
 - **Python:** 3.12+
-- **Containerization:** Docker
+
+---
+
+## Quick Start
+
+### Prerequisites
+
+- Python 3.12+
+- Docker Desktop
+- uv package manager
+
+### Local Development
+```bash
+# Install dependencies
+uv sync
+
+# Run API
+uv run uvicorn app.main:app --reload
+
+# Run Frontend (in another terminal)
+uv run streamlit run frontend.py
+
+# Run Tests
+uv run pytest
+```
+
+### Docker Compose
+```bash
+# Start all services
+docker compose up
+
+# Access:
+# - Frontend: http://localhost:8501
+# - API Docs: http://localhost:8000/docs
+# - API: http://localhost:8000
+
+# Stop services
+docker compose down
+```
+
+---
 
 ## Project Structure
 ```
 task-manager-api/
 ├── app/
-│   ├── __init__.py
-│   ├── main.py          # FastAPI application and endpoints
-│   ├── models.py        # Pydantic schemas (TaskCreate, TaskUpdate, Task)
-│   └── repository.py    # In-memory data layer
+│   ├── main.py              # FastAPI application
+│   ├── models.py            # Pydantic models
+│   ├── database.py          # SQLModel database
+│   └── auth.py              # JWT authentication
+├── scripts/
+│   ├── refresh.py           # Async worker logic
+│   └── worker.py            # Worker entry point
 ├── tests/
-│   ├── __init__.py
-│   └── test_api.py      # API tests with TestClient
-├── frontend.py          # Streamlit frontend interface
-├── Dockerfile           # Docker container configuration
-├── README.md
-└── pyproject.toml
+│   ├── test_auth.py         # Auth tests
+│   ├── test_tasks.py        # CRUD tests
+│   └── test_worker.py       # Worker tests (8/8 passing)
+├── docs/
+│   ├── EX3-notes.md         # Architecture docs
+│   └── runbooks/
+│       └── compose.md       # Docker guide
+├── frontend.py              # Streamlit UI
+├── docker-compose.yml       # Service orchestration
+├── Dockerfile               # API/Worker image
+├── Dockerfile.frontend      # Frontend image
+└── pyproject.toml           # Dependencies
 ```
 
-## Installation
+---
 
-### Prerequisites
+## Documentation
 
-- Python 3.12 or higher
-- [uv](https://github.com/astral-sh/uv) package manager
-- Docker (optional, for containerized deployment)
+- **Architecture & Design:** [docs/EX3-notes.md](docs/EX3-notes.md)
+- **Docker Compose Guide:** [docs/runbooks/compose.md](docs/runbooks/compose.md)
+- **API Documentation:** http://localhost:8000/docs (when running)
 
-### Setup
+---
 
-1. Clone the repository:
-```bash
-git clone https://github.com/EASS-HIT-PART-A-2025-CLASS-VIII/task-manager-api.git
-cd task-manager-api
-```
+## AI Assistance Disclosure
 
-2. Install dependencies with uv:
-```bash
-uv sync
-```
+This project was developed with assistance from Claude (Anthropic AI).
 
-This will create a virtual environment and install all required packages.
+### Areas Where AI Helped
 
-## Running the Application
+1. **Architecture** - Microservices design, Docker Compose, security patterns
+2. **Implementation** - Async worker, JWT auth, frontend UI, Docker networking
+3. **Testing** - pytest setup, async tests, fixtures
+4. **Debugging** - Docker issues, Redis integration, SQLModel configuration
+5. **Documentation** - API docs, runbooks, code comments
 
-### Running the Backend API
+### Verification Process
 
-Start the development server:
-```bash
-uv run uvicorn app.main:app --reload
-```
+All AI-generated code was:
+- ✅ Manually reviewed for correctness and security
+- ✅ Tested with automated pytest suite (all tests passing)
+- ✅ Modified to fit specific project requirements
+- ✅ Studied to ensure full comprehension
 
-The API will be available at:
-- **API Base:** http://localhost:8000
-- **Interactive Docs (Swagger UI):** http://localhost:8000/docs
-- **Alternative Docs (ReDoc):** http://localhost:8000/redoc
+### Learning Outcomes
 
-### Running the Frontend
+Through AI-assisted development, I learned:
+- Async Python patterns (asyncio, semaphores, concurrency)
+- Redis integration for idempotency and caching
+- Docker orchestration with health checks and dependencies
+- JWT security implementation and token management
+- Testing async code with pytest-asyncio
 
-#### Terminal 1 - Start Backend:
-```bash
-uv run uvicorn app.main:app --reload
-```
+### Limitations
 
-#### Terminal 2 - Start Frontend:
-```bash
-uv run streamlit run frontend.py
-```
+AI had limitations with:
+- Environment-specific WSL/Docker issues (manual debugging required)
+- Business logic decisions (human-designed)
+- UI/UX refinement (iterative manual testing)
+- Database schema evolution (manual management)
 
-The frontend will be available at:
-- **Streamlit UI:** http://localhost:8501
+**Conclusion:** AI was a valuable learning tool and productivity accelerator, but human oversight, testing, and decision-making remained essential.
 
-### Docker Deployment
-
-Build the Docker image:
-```bash
-docker build -t task-manager .
-```
-
-Run the container:
-```bash
-docker run -p 8000:8000 task-manager
-```
-
-Access the API at http://localhost:8000/docs
-
-## Frontend Features
-
-The Streamlit frontend provides a comprehensive task management interface:
-
-### Core Features
-- ➕ **Add Task** - Create new tasks with title and optional description
-- 📋 **View Tasks** - See all tasks organized in tabs
-- ✏️ **Edit** - Modify task title and description inline
-- ✅ **Complete** - Mark tasks as done with checkbox
-- 🗑️ **Delete** - Remove tasks with confirmation
-
-### Organization
-- **Active Tab** - Shows incomplete tasks
-- **Completed Tab** - Shows finished tasks with strikethrough
-- **Favorites Section** - Special area at the top for starred tasks
-
-### Extra Feature: Favorites ⭐
-
-Tasks can be marked as favorites for quick access:
-- Click ☆ (empty star) to add a task to favorites
-- Favorite tasks appear in a dedicated "Favorites" section at the top
-- Click ⭐ (filled star) to remove from favorites
-- Favorites are shown above the regular task tabs
-
-### Form Validation
-- ⚠️ Title is required (cannot be empty)
-- ✅ Success messages after adding tasks
-- 🔄 Automatic page refresh after actions
-
-## API Endpoints
-
-### Tasks
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/` | Welcome message and API info |
-| GET | `/tasks` | Get all tasks |
-| GET | `/tasks/{id}` | Get a specific task by ID |
-| POST | `/tasks` | Create a new task |
-| PUT | `/tasks/{id}` | Update an existing task (partial updates supported) |
-| DELETE | `/tasks/{id}` | Delete a task |
-
-### Request/Response Examples
-
-#### Create a task:
-```bash
-curl -X POST "http://localhost:8000/tasks" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "title": "Buy milk",
-    "description": "From the store",
-    "completed": false,
-    "favorite": false
-  }'
-```
-
-**Response:**
-```json
-{
-  "id": 1,
-  "title": "Buy milk",
-  "description": "From the store",
-  "completed": false,
-  "favorite": false,
-  "created_at": "2025-12-16T14:30:00.123456"
-}
-```
-
-#### Get all tasks:
-```bash
-curl http://localhost:8000/tasks
-```
-
-**Response:**
-```json
-[
-  {
-    "id": 1,
-    "title": "Buy milk",
-    "description": "From the store",
-    "completed": false,
-    "favorite": false,
-    "created_at": "2025-12-16T14:30:00.123456"
-  }
-]
-```
-
-#### Update a task (partial update):
-```bash
-curl -X PUT "http://localhost:8000/tasks/1" \
-  -H "Content-Type: application/json" \
-  -d '{"completed": true}'
-```
-
-**Response:**
-```json
-{
-  "id": 1,
-  "title": "Buy milk",
-  "description": "From the store",
-  "completed": true,
-  "favorite": false,
-  "created_at": "2025-12-16T14:30:00.123456"
-}
-```
-
-#### Toggle favorite:
-```bash
-curl -X PUT "http://localhost:8000/tasks/1" \
-  -H "Content-Type: application/json" \
-  -d '{"favorite": true}'
-```
-
-#### Delete a task:
-```bash
-curl -X DELETE "http://localhost:8000/tasks/1"
-```
-
-**Response:**
-```json
-{
-  "message": "Task 1 deleted successfully"
-}
-```
-
-## Running Tests
-
-Execute the test suite:
-```bash
-uv run pytest
-```
-
-Run tests with verbose output:
-```bash
-uv run pytest -v
-```
-
-Run tests with coverage report:
-```bash
-uv run pytest --cov=app --cov-report=term-missing
-```
-
-### Test Coverage
-
-The test suite includes 10 comprehensive tests covering:
-- ✅ Root endpoint validation
-- ✅ Task creation with proper validation
-- ✅ Retrieving all tasks
-- ✅ Retrieving individual tasks by ID
-- ✅ Update operations (partial updates)
-- ✅ Delete operations
-- ✅ Error handling (404 responses for non-existent resources)
-- ✅ Data isolation between tests using fixtures
-
-All tests use FastAPI's TestClient for realistic API testing without requiring a running server.
-
-## Data Storage
-
-### In-Memory Storage
-
-Currently, the application uses in-memory storage (Python dictionary). This means:
-- ⚠️ Data is lost when the server restarts
-- ✅ Fast and simple for development and testing
-- ✅ No database setup required
-- 🔄 Perfect for demonstrations and quick prototyping
-
-## Development Notes
-
-### Completed Exercises
-
-#### EX1 - Basic REST API ✅
-- FastAPI backend with CRUD operations
-- Pydantic models for validation
-- In-memory data storage
-- Comprehensive test suite
-- Swagger documentation
-- Docker containerization
-
-#### EX2 - Streamlit Frontend ✅
-- Interactive web interface
-- Favorites feature (⭐ extra functionality)
-- Tabs for task organization
-- Inline editing capability
-- Form validation
-- Real-time synchronization with API
-
-## Troubleshooting
-
-### Server won't start
-- Ensure port 8000 is not already in use
-- Check that all dependencies are installed: `uv sync`
-- Verify Python version: `python --version` (should be 3.12+)
-
-### Frontend issues
-- Ensure backend is running first (port 8000)
-- Check API_URL in frontend.py matches backend location
-- Verify Streamlit is installed: `uv sync`
-
-### Tests failing
-- Ensure server is NOT running when executing tests
-- Check for typos in model field names
-- Run tests with verbose flag: `pytest -v`
-
-### Docker issues
-- Ensure Docker Desktop is running
-- Check Dockerfile name (capital D, no extension)
-- Verify image built successfully: `docker images | grep task-manager`
-
-## AI Assistance
-
-This project was developed with assistance from Claude (Anthropic AI). The development process involved:
-- API design and implementation
-- Frontend development with Streamlit
-- Testing strategy
-- Documentation
-- Debugging and problem-solving
-
-## Author
-
-**Hadar Tzemach**
+---
 
 ## License
 
-Educational project for EASS-HIT-PART-A-2025-CLASS-VIII course.
+MIT License - Educational project for EASS-HIT-PART-A-2025-CLASS-VIII course.
+
+---
+
+## Acknowledgments
+
+- Course Sessions 07-12
+- FastAPI and Streamlit communities
+- Anthropic Claude for AI development assistance
