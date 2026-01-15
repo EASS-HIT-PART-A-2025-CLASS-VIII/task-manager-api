@@ -51,4 +51,4 @@ output/
 *.log
 
 # Docker
-.dockerignore
+.dockerignore.env
