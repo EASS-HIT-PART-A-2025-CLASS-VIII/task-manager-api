@@ -100,7 +100,7 @@ class TaskAnalyticsWorker:
         print(f"📈 Calculating daily productivity for user {user_id or 'all'}...")
         
         tasks = await self.get_tasks_with_retry(user_id)
-        completed = [t for t in tasks if t.completed and t.updated_at]
+        completed = [t for t in tasks if t.completed and t.created_at]
         
         # Group by day of week
         days = {
@@ -114,8 +114,8 @@ class TaskAnalyticsWorker:
         }
         
         for task in completed:
-            if task.updated_at:
-                day_name = task.updated_at.strftime("%A")
+            if task.created_at:
+                day_name = task.created_at.strftime("%A")
                 days[day_name] += 1
         
         return days
