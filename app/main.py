@@ -19,6 +19,10 @@ from app.auth import (
     ACCESS_TOKEN_EXPIRE_MINUTES,
     get_current_user_from_token
 )
+from app.oauth import google_login, google_callback
+from starlette.responses import RedirectResponse
+from starlette.middleware.sessions import SessionMiddleware
+import secrets
 
 # יצירת אפליקציית FastAPI
 app = FastAPI(
@@ -26,6 +30,8 @@ app = FastAPI(
     description="Simple task management system",
     version="1.0.0"
 )
+# Session middleware for OAuth
+app.add_middleware(SessionMiddleware, secret_key=secrets.token_hex(32))
 
 # Rate Limiter Configuration
 limiter = Limiter(key_func=get_remote_address)
@@ -183,3 +189,17 @@ async def enhance_task_with_ai(
         "original_description": description,
         "enhanced_description": enhanced
     }
+
+@app.get("/auth/google/login")
+async def login_google(request: Request):
+    """Initiate Google OAuth login"""
+    return await google_login(request)
+
+@app.get("/auth/google/callback", name="google_callback")
+async def callback_google(request: Request):
+    """Handle Google OAuth callback"""
+    result = await google_callback(request)
+    # Redirect to frontend with token
+    return RedirectResponse(
+        url=f"http://localhost:8501?token={result['access_token']}&username={result['user']['username']}"
+    )

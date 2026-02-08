@@ -3,6 +3,7 @@ import requests
 import os
 from datetime import datetime, date, time, timedelta
 from calendar import monthrange
+import urllib.parse
 
 # API Configuration
 API_URL = os.getenv("API_URL", "http://localhost:8000")
@@ -417,6 +418,15 @@ st.markdown("""
 
 def show_auth_page():
     """Authentication page"""
+    # Check for OAuth callback token in URL
+    query_params = st.query_params
+    if "token" in query_params and "username" in query_params:
+        st.session_state["token"] = query_params["token"]
+        st.session_state["username"] = query_params["username"]
+        # Clear URL params
+        st.query_params.clear()
+        st.rerun()
+
     st.markdown("""
         <div class="header">
             <h1>📝 Task Manager</h1>
@@ -427,112 +437,34 @@ def show_auth_page():
     col1, col2, col3 = st.columns([1, 2, 1])
     
     with col2:
-        if st.session_state.get("registration_success", False):
-            st.markdown("""
-                <div class="registration-success">
-                    <h1>✅ Account Created!</h1>
-                    <p>Your account has been successfully created.</p>
-                </div>
-            """, unsafe_allow_html=True)
-            
-            if st.button("Go to Login", use_container_width=True, type="primary"):
-                st.session_state["registration_success"] = False
-                st.rerun()
-            
-            return
+        st.markdown("### Welcome to Task Manager")
+        st.markdown("Sign in with your Google account to get started")
+        st.markdown("---")
         
-        tab1, tab2 = st.tabs(["🔐 Login", "📝 Register"])
+        # Direct link to Google OAuth
+        google_login_url = "http://localhost:8000/auth/google/login"
         
-        with tab1:
-            st.markdown("### Welcome Back!")
-            
-            username = st.text_input(
-                "Username", 
-                key="login_username", 
-                placeholder="Enter your username",
-                autocomplete="off"
-            )
-            password = st.text_input(
-                "Password", 
-                type="password", 
-                key="login_password", 
-                placeholder="Enter your password"
-            )
-            
-            if st.button("Login", key="login_button", use_container_width=True):
-                if not username or not password:
-                    st.error("⚠️ Please fill in all fields")
-                else:
-                    with st.spinner("Logging in..."):
-                        try:
-                            response = requests.post(
-                                f"{API_URL}/login",
-                                data={"username": username, "password": password}
-                            )
-                            
-                            if response.status_code == 200:
-                                data = response.json()
-                                st.session_state["token"] = data["access_token"]
-                                st.session_state["username"] = username
-                                st.rerun()
-                            elif response.status_code == 429:
-                                st.error("🚫 Too many login attempts. Please wait 15 minutes.")
-                            else:
-                                st.error("❌ Invalid username or password")
-                        except Exception as e:
-                            st.error(f"❌ Connection error: {str(e)}")
-        
-        with tab2:
-            st.markdown("### Create Account")
-            username = st.text_input(
-                "Username", 
-                key="reg_username", 
-                placeholder="Choose a username",
-                autocomplete="off"
-            )
-            email = st.text_input(
-                "Email", 
-                key="reg_email", 
-                placeholder="your@email.com"
-            )
-            password = st.text_input(
-                "Password", 
-                type="password", 
-                key="reg_password", 
-                placeholder="Choose a strong password"
-            )
-            
-            if st.button("Register", key="register_button", use_container_width=True):
-                if not username or not email or not password:
-                    st.error("⚠️ Please fill in all fields")
-                elif len(password) < 4:
-                    st.error("⚠️ Password must be at least 4 characters")
-                else:
-                    try:
-                        response = requests.post(
-                            f"{API_URL}/register",
-                            json={
-                                "username": username,
-                                "email": email,
-                                "password": password
-                            }
-                        )
-                        
-                        if response.status_code == 201:
-                            st.session_state["registration_success"] = True
-                            st.rerun()
-                        elif response.status_code == 400:
-                            st.error("❌ Username already exists")
-                        elif response.status_code == 422:
-                            error_detail = response.json().get("detail", [])
-                            if error_detail:
-                                st.error(f"❌ {error_detail[0].get('msg', 'Validation error')}")
-                            else:
-                                st.error("❌ Invalid input")
-                        else:
-                            st.error(f"❌ Registration failed")
-                    except Exception as e:
-                        st.error(f"❌ Connection error: {str(e)}")
+        st.markdown(
+            f"""
+            <div style="text-align: center; margin-top: 2rem;">
+                <a href="{google_login_url}" style="
+                    display: inline-block;
+                    background: #a78bfa;
+                    color: #0e1117;
+                    border: 1px solid #a78bfa;
+                    padding: 1rem 3rem;
+                    border-radius: 8px;
+                    font-weight: 600;
+                    text-decoration: none;
+                    font-size: 1.2rem;
+                    transition: all 0.3s ease;
+                ">
+                    🔐 Sign in with Google
+                </a>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
 
 @st.dialog("✏️ Edit Task")
 def show_edit_task_modal(task):

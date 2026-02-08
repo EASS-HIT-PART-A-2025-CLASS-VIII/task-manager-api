@@ -13,6 +13,11 @@ class UserRepository:
         result = session.exec(statement)
         return result.first()
     
+    def get_by_email(self, email: str, session: Session) -> Optional[UserDB]:
+        """Get user by email"""
+        statement = select(UserDB).where(UserDB.email == email)
+        return session.exec(statement).first()
+    
     def create(self, user_data: UserCreate, session: Session) -> UserDB:
         """Create new user"""
         # Hash the password
